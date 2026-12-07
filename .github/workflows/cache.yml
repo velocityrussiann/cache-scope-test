@@ -1,0 +1,30 @@
+name: cache-scope
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: save or restore
+        required: true
+        type: choice
+        options: [save, restore]
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - if: inputs.mode == 'save'
+        run: echo "from-${{ github.ref_name }}" > marker.txt
+      - if: inputs.mode == 'save'
+        uses: actions/cache/save@v4
+        with:
+          key: shared-cache-key
+          path: marker.txt
+      - if: inputs.mode == 'restore'
+        uses: actions/cache/restore@v4
+        with:
+          key: shared-cache-key
+          path: marker.txt
+      - if: inputs.mode == 'restore'
+        run: |
+          if [ -f marker.txt ]; then echo "HIT:$(cat marker.txt)"; else echo "MISS"; fi
+          if [ -f marker.txt ]; then echo "HIT:$(cat marker.txt)" > result.txt; else echo "MISS" > result.txt; fi
